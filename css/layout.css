@@ -1,0 +1,305 @@
+/* Базовый Layout и Mobile-First сетка */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--fs-base);
+  color: var(--text-level-1);
+  background-color: var(--bg-level-1);
+  letter-spacing: -0.01em;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  touch-action: manipulation;
+}
+
+body.modal-open,
+body.nav-open {
+  overflow: hidden;
+}
+
+/* Ссылка пропуска к контенту */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-3);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--accent-color);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* Глобальный CSS Grid каркас (Mobile-First) */
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header"
+    "main"
+    "footer";
+}
+
+/* Шапка */
+.site-header {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--container-pad);
+  background-color: var(--bg-level-2);
+  border-bottom: 1px solid var(--border-level-2);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--text-level-1);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  letter-spacing: -0.02em;
+  min-height: 44px;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.brand-icon,
+.brand-accent {
+  color: var(--accent-color);
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.accent-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background-color: var(--bg-level-3);
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  min-height: 44px;
+}
+
+.control-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-level-2);
+}
+
+.accent-input {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Гамбургер-кнопка с анимацией в крестик */
+.burger-btn {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-level-3);
+  border: 1px solid var(--border-level-1);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-level-1);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.burger-line {
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.burger-btn[aria-expanded="true"] .burger-line:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.burger-btn[aria-expanded="true"] .burger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.burger-btn[aria-expanded="true"] .burger-line:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Мобильная выезжающая боковая панель */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  width: var(--sidebar-width);
+  background-color: var(--bg-level-2);
+  border-right: 1px solid var(--border-level-2);
+  padding: var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  overflow-y: auto;
+}
+
+.sidebar.is-open {
+  transform: translateX(0);
+}
+
+/* Основная рабочая область (на мобильном фильтры идут ДО шапки табов через order) */
+.main-content {
+  grid-area: main;
+  padding: var(--space-3) var(--container-pad) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+
+.filters-panel {
+  order: 1;
+}
+
+.workspace-header {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tab-panel {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.page-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-level-3);
+  margin-top: var(--space-1);
+}
+
+/* Подвал */
+.site-footer {
+  grid-area: footer;
+  background-color: var(--bg-level-2);
+  border-top: 1px solid var(--border-level-2);
+  padding: var(--space-3) var(--container-pad);
+  font-size: var(--fs-xs);
+  color: var(--text-level-3);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer-contacts {
+  font-style: normal;
+}
+
+.footer-contacts a {
+  color: var(--accent-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* Tablet (768px - 1023px) */
+@media (min-width: 768px) {
+  .workspace-header {
+    order: 1;
+  }
+
+  .filters-panel {
+    order: 2;
+  }
+
+  .footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* Desktop (1024px и выше) */
+@media (min-width: 1024px) {
+  .app-shell {
+    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-rows: var(--header-height) 1fr auto;
+    grid-template-areas:
+      "header header"
+      "sidebar main"
+      "sidebar footer";
+  }
+
+  .burger-btn,
+  .sidebar-overlay {
+    display: none !important;
+  }
+
+  .sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100vh - var(--header-height));
+    transform: translateX(0);
+    z-index: 10;
+  }
+}

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ГосТендерПро — единая электронная площадка для государственных и коммерческих тендеров, закупок, подачи ставок и управления конкурсной документацией.">
+  <title>ГосТендерПро — Платформа для тендеров и закупок</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('tender_theme');
+        var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = savedTheme || (systemDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+
+        var savedAccent = localStorage.getItem('tender_accent');
+        if (savedAccent && /^#[0-9A-Fa-f]{6}$/.test(savedAccent)) {
+          var r = parseInt(savedAccent.slice(1, 3), 16);
+          var g = parseInt(savedAccent.slice(3, 5), 16);
+          var b = parseInt(savedAccent.slice(5, 7), 16);
+          document.documentElement.style.setProperty('--accent-color', savedAccent);
+          document.documentElement.style.setProperty('--accent-rgb', r + ', ' + g + ', ' + b);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Перейти к основному контенту</a>
+
+  <div class="app-shell">
+    <!-- Шапка -->
+    <header class="site-header">
+      <div class="header-left">
+        <button type="button" class="burger-btn" id="burger-btn" aria-label="Открыть меню навигации" aria-expanded="false" aria-controls="sidebar-nav">
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+        </button>
+        <a href="#lots" class="brand-logo" data-nav-section="lots">
+          <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 12L11 15L16 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-text">ГосТендер<span class="brand-accent">Про</span></span>
+        </a>
+      </div>
+
+      <div class="header-controls">
+        <div class="accent-picker-wrap">
+          <label for="accent-picker" class="control-label">Акцент:</label>
+          <input type="color" id="accent-picker" class="accent-input" value="#1d4ed8" aria-label="Выбор акцентного цвета интерфейса">
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Выбор цветовой темы">
+          <button type="button" class="theme-btn" data-set-theme="light" aria-pressed="false">Светлая</button>
+          <button type="button" class="theme-btn" data-set-theme="dark" aria-pressed="false">Тёмная</button>
+          <button type="button" class="theme-btn" data-set-theme="corporate" aria-pressed="false">Corporate</button>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="open-create-lot-btn">
+          <span aria-hidden="true">+</span> Новый лот
+        </button>
+      </div>
+    </header>
+
+    <!-- Затемнение для мобильного меню -->
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    <!-- Боковая навигация -->
+    <aside class="sidebar" id="sidebar-nav" aria-label="Боковая панель навигации">
+      <nav class="side-nav" aria-label="Разделы закупок">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item active" data-section="lots" aria-current="page">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6H20M4 12H20M4 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Лоты и закупки</span>
+              <span class="nav-badge" id="nav-count-lots">15</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-section="bids">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2V22M17 5H9.5C7.57 5 6 6.57 6 8.5C6 10.43 7.57 12 9.5 12H14.5C16.43 12 18 13.57 18 15.5C18 17.43 16.43 19 14.5 19H6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Реестр ставок</span>
+              <span class="nav-badge" id="nav-count-bids">15</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-section="docs">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+              <span>Документация</span>
+              <span class="nav-badge" id="nav-count-docs">15</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-section="deadlines">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 7V12L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Контроль сроков</span>
+              <span class="nav-badge" id="nav-count-deadlines">15</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <section class="sidebar-summary" aria-label="Сводка площадки">
+        <h2 class="sidebar-heading">Оперативная сводка</h2>
+        <dl class="kpi-mini-list">
+          <div class="kpi-mini-item">
+            <dt>Объём активных НМЦК</dt>
+            <dd id="kpi-total-nmck" data-counter="0">0 ₽</dd>
+          </div>
+          <div class="kpi-mini-item">
+            <dt>Приём заявок открыт</dt>
+            <dd id="kpi-open-lots" data-counter="0">0</dd>
+          </div>
+          <div class="kpi-mini-item">
+            <dt>Истекает в ближайшие 72 ч</dt>
+            <dd id="kpi-urgent-deadlines" data-counter="0">0</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- Основной контент -->
+    <main class="main-content" id="main-content" tabindex="-1">
+      <!-- Табы навигации (ARIA Tabs с клавиатурой) -->
+      <section class="workspace-header" aria-labelledby="page-main-title">
+        <div class="title-block">
+          <h1 id="page-main-title" class="page-title">Реестр тендеров и закупок</h1>
+          <p class="page-subtitle">Управление лотами, ценовыми предложениями, конкурсной документацией и регламентными сроками по 44-ФЗ и 223-ФЗ</p>
+        </div>
+
+        <div class="tabs-bar" role="tablist" aria-label="Разделы тендерной платформы">
+          <button type="button" class="tab-btn" role="tab" id="tab-lots" aria-selected="true" aria-controls="panel-lots" tabindex="0" data-tab="lots">Лоты закупок</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-bids" aria-selected="false" aria-controls="panel-bids" tabindex="-1" data-tab="bids">Ставки участников</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-docs" aria-selected="false" aria-controls="panel-docs" tabindex="-1" data-tab="docs">Документация</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-deadlines" aria-selected="false" aria-controls="panel-deadlines" tabindex="-1" data-tab="deadlines">График сроков</button>
+        </div>
+      </section>
+
+      <!-- Панель фильтров (на мобильном выводится выше контента через CSS order) -->
+      <section class="filters-panel" aria-label="Фильтрация и поиск закупок">
+        <form id="filters-form" class="filters-grid" novalidate>
+          <div class="filter-group filter-search">
+            <label for="search-input" class="field-label">Поиск по номеру, названию или заказчику</label>
+            <input type="search" id="search-input" class="text-input" placeholder="Например: ЛОТ-2026 или серверное оборудование...">
+          </div>
+
+          <!-- Кастомный Dropdown -->
+          <div class="filter-group">
+            <label id="law-dropdown-label" class="field-label">Федеральный закон / Тип</label>
+            <div class="custom-dropdown" id="law-dropdown">
+              <button type="button" class="dropdown-trigger" id="law-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="law-dropdown-label law-dropdown-value">
+                <span id="law-dropdown-value">Все процедуры</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <ul class="dropdown-menu" id="law-dropdown-list" role="listbox" tabindex="-1" hidden>
+                <li class="dropdown-option" role="option" data-value="all" aria-selected="true" tabindex="-1">Все процедуры</li>
+                <li class="dropdown-option" role="option" data-value="44-ФЗ" aria-selected="false" tabindex="-1">44-ФЗ (Госзакупки)</li>
+                <li class="dropdown-option" role="option" data-value="223-ФЗ" aria-selected="false" tabindex="-1">223-ФЗ (Корпоративные)</li>
+                <li class="dropdown-option" role="option" data-value="Коммерческий" aria-selected="false" tabindex="-1">Коммерческий тендер</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Кастомные чекбоксы -->
+          <fieldset class="filter-group filter-checkboxes">
+            <legend class="field-label">Статус закупки</legend>
+            <div class="checkbox-row">
+              <input type="checkbox" id="status-active" class="visually-hidden-input" value="active" checked>
+              <label for="status-active" class="custom-checkbox-label">Приём заявок</label>
+
+              <input type="checkbox" id="status-review" class="visually-hidden-input" value="review" checked>
+              <label for="status-review" class="custom-checkbox-label">Работа комиссии</label>
+
+              <input type="checkbox" id="status-completed" class="visually-hidden-input" value="completed" checked>
+              <label for="status-completed" class="custom-checkbox-label">Завершён</label>
+            </div>
+          </fieldset>
+
+          <!-- Кастомные радио-кнопки -->
+          <fieldset class="filter-group filter-radios">
+            <legend class="field-label">Режим отображения</legend>
+            <div class="radio-row">
+              <input type="radio" name="view-mode" id="view-cards" class="visually-hidden-input" value="cards" checked>
+              <label for="view-cards" class="custom-radio-label">Карточки</label>
+
+              <input type="radio" name="view-mode" id="view-table" class="visually-hidden-input" value="table">
+              <label for="view-table" class="custom-radio-label">Таблица</label>
+            </div>
+          </fieldset>
+
+          <div class="filter-actions">
+            <button type="button" class="btn btn-secondary" id="reset-filters-btn">Сбросить фильтры</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Панель 1: Лоты -->
+      <section class="tab-panel" id="panel-lots" role="tabpanel" aria-labelledby="tab-lots">
+        <div class="section-toolbar">
+          <p class="results-counter" id="lots-results-count">Показано: 0 лотов</p>
+          <div class="sort-controls">
+            <label for="sort-select" class="field-label-inline">Сортировка:</label>
+            <select id="sort-select" class="native-select">
+              <option value="deadline-asc">По сроку подачи (ближайшие)</option>
+              <option value="price-desc">По НМЦК (убывание)</option>
+              <option value="price-asc">По НМЦК (возрастание)</option>
+              <option value="title-asc">По наименованию (А–Я)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Контейнер skeleton / карточек / таблицы -->
+        <div id="lots-skeleton" class="cards-grid" aria-hidden="true"></div>
+        <div id="lots-cards-container" class="cards-grid" role="list"></div>
+
+        <div id="lots-table-wrapper" class="table-container" hidden>
+          <table class="data-table" id="lots-table">
+            <caption>Сводный реестр тендерных лотов с возможностью сортировки по колонкам</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="sticky-col">
+                  <button type="button" class="sort-th-btn" data-sort-col="id" aria-sort="none">№ Лота <span class="sort-arrow" aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-th-btn" data-sort-col="title" aria-sort="none">Предмет закупки <span class="sort-arrow" aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-th-btn" data-sort-col="law" aria-sort="none">Регламент <span class="sort-arrow" aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-th-btn" data-sort-col="nmck" aria-sort="none">НМЦК (₽) <span class="sort-arrow" aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-th-btn" data-sort-col="status" aria-sort="none">Статус <span class="sort-arrow" aria-hidden="true">↕</span></button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="sort-th-btn" data-sort-col="deadline" aria-sort="ascending">Окончание подачи <span class="sort-arrow" aria-hidden="true">↑</span></button>
+                </th>
+                <th scope="col">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="lots-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Пустое состояние -->
+        <div class="empty-state" id="lots-empty-state" hidden>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <h2>Лоты по заданным фильтрам не найдены</h2>
+          <p>Попробуйте изменить параметры поиска или сбросить выбранные статусы закупок.</p>
+          <button type="button" class="btn btn-primary" id="empty-reset-btn">Сбросить все фильтры</button>
+        </div>
+
+        <!-- Пагинация с изменением URL -->
+        <nav class="pagination-nav" id="lots-pagination" aria-label="Навигация по страницам лотов"></nav>
+      </section>
+
+      <!-- Панель 2: Ставки -->
+      <section class="tab-panel" id="panel-bids" role="tabpanel" aria-labelledby="tab-bids" hidden>
+        <div class="section-toolbar">
+          <h2 class="section-heading">Журнал ценовых предложений (ставок) участников</h2>
+          <button type="button" class="btn btn-primary" id="open-bid-modal-btn">Подать новую ставку</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="bids-table">
+            <caption>Реестр поданных ценовых предложений по открытым и завершённым лотам</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="sticky-col">ID Ставки</th>
+                <th scope="col">Лот</th>
+                <th scope="col">Участник (Поставщик)</th>
+                <th scope="col">Предложенная цена</th>
+                <th scope="col">Снижение от НМЦК</th>
+                <th scope="col">Статус заявки</th>
+                <th scope="col">Дата и время подачи</th>
+              </tr>
+            </thead>
+            <tbody id="bids-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Панель 3: Документация (Аккордеон + реестр документов) -->
+      <section class="tab-panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+        <div class="section-toolbar">
+          <h2 class="section-heading">Конкурсная документация и регламентные разъяснения</h2>
+        </div>
+
+        <div class="docs-layout">
+          <div class="table-container">
+            <table class="data-table" id="docs-table">
+              <caption>Реестр извещений, технических заданий и проектов контрактов</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="sticky-col">Код документа</th>
+                  <th scope="col">Наименование документа</th>
+                  <th scope="col">Связанный лот</th>
+                  <th scope="col">Тип и формат</th>
+                  <th scope="col">Статус ЭЦП</th>
+                  <th scope="col">Дата публикации</th>
+                </tr>
+              </thead>
+              <tbody id="docs-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Интерактивный Аккордеон с FAQ по документации -->
+          <article class="faq-box" aria-labelledby="faq-heading">
+            <h3 id="faq-heading" class="faq-title">Регламент работы с документацией</h3>
+            <div class="accordion" id="docs-accordion">
+              <div class="accordion-item">
+                <h4 class="accordion-header">
+                  <button type="button" class="accordion-trigger" aria-expanded="true" aria-controls="acc-panel-1" id="acc-btn-1">
+                    <span>Требования к электронной подписи (УКЭП) при подаче заявок</span>
+                    <span class="acc-icon" aria-hidden="true">+</span>
+                  </button>
+                </h4>
+                <div id="acc-panel-1" class="accordion-panel" role="region" aria-labelledby="acc-btn-1">
+                  <p>Все документы в составе заявки (первая и вторая части, ценовое предложение, декларация соответствия) подписываются усиленной квалифицированной электронной подписью руководителя организации или уполномоченного лица по машиночитаемой доверенности (МЧД).</p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h4 class="accordion-header">
+                  <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="acc-panel-2" id="acc-btn-2">
+                    <span>Порядок направления запросов на разъяснение положений извещения</span>
+                    <span class="acc-icon" aria-hidden="true">+</span>
+                  </button>
+                </h4>
+                <div id="acc-panel-2" class="accordion-panel" role="region" aria-labelledby="acc-btn-2" hidden>
+                  <p>Участник закупки вправе направить не более трёх запросов о даче разъяснений положений извещения не позднее чем за 3 рабочих дня до даты окончания срока подачи заявок. Заказчик обязан опубликовать ответ в течение 2 рабочих дней.</p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <h4 class="accordion-header">
+                  <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="acc-panel-3" id="acc-btn-3">
+                    <span>Обеспечение заявки и исполнение государственного контракта</span>
+                    <span class="acc-icon" aria-hidden="true">+</span>
+                  </button>
+                </h4>
+                <div id="acc-panel-3" class="accordion-panel" role="region" aria-labelledby="acc-btn-3" hidden>
+                  <p>Обеспечение заявки вносится денежными средствами на специальный счёт участника либо предоставляется в виде независимой банковской гарантии из реестра Минфина в размере от 0,5% до 5% от НМЦК.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Панель 4: Контроль сроков -->
+      <section class="tab-panel" id="panel-deadlines" role="tabpanel" aria-labelledby="tab-deadlines" hidden>
+        <div class="section-toolbar">
+          <h2 class="section-heading">Календарь регламентных этапов и контрольных сроков</h2>
+        </div>
+        <div id="deadlines-cards-container" class="cards-grid" role="list"></div>
+      </section>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>© <time datetime="2026">2026</time> Электронная торговая площадка «ГосТендерПро». Все права защищены.</p>
+        <address class="footer-contacts">
+          Служба поддержки участников: <a href="mailto:support@gostenderpro.ru">support@gostenderpro.ru</a> · <a href="tel:+78005553535">8 (800) 555-35-35</a>
+        </address>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно 1: Детальная карточка лота + форма подачи ставки -->
+  <div class="modal-backdrop" id="lot-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden>
+    <div class="modal-dialog">
+      <header class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="detail-modal-id">ЛОТ-2026-001</span>
+          <h2 id="detail-modal-title" class="modal-title">Наименование лота</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="lot-detail-modal" aria-label="Закрыть окно деталей лота">✕</button>
+      </header>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="lot-detail-modal">Закрыть</button>
+        <button type="button" class="btn btn-primary" id="detail-place-bid-btn">Подать ставку по лоту</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Модальное окно 2: Форма подачи ставки / создания нового лота с валидацией -->
+  <div class="modal-backdrop" id="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-modal-title" hidden>
+    <div class="modal-dialog">
+      <header class="modal-header">
+        <h2 id="form-modal-title" class="modal-title">Подача ценового предложения</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="form-modal" aria-label="Закрыть модальное окно формы">✕</button>
+      </header>
+
+      <form id="tender-action-form" class="modal-body form-stack" novalidate>
+        <input type="hidden" id="form-mode" value="bid">
+
+        <div class="form-field" id="field-lot-select-wrap">
+          <label for="form-lot-select" class="field-label">Выберите лот для подачи ставки *</label>
+          <select id="form-lot-select" class="native-select" required></select>
+          <span class="field-error" id="error-lot-select" role="alert"></span>
+        </div>
+
+        <div class="form-field" id="field-lot-title-wrap" hidden>
+          <label for="form-lot-title" class="field-label">Наименование предмета закупки *</label>
+          <input type="text" id="form-lot-title" class="text-input" placeholder="Минимум 10 символов">
+          <span class="field-error" id="error-lot-title" role="alert"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="form-company" class="field-label">Наименование организации (Участник / Заказчик) *</label>
+          <input type="text" id="form-company" class="text-input" placeholder="ООО «Вектор Технологий»" required>
+          <span class="field-error" id="error-company" role="alert"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="form-email" class="field-label">Контактный Email для протоколов *</label>
+          <input type="email" id="form-email" class="text-input" placeholder="tender@company.ru" required>
+          <span class="field-error" id="error-email" role="alert"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="form-amount" class="field-label" id="label-form-amount">Предлагаемая цена контракта (₽) *</label>
+          <input type="number" id="form-amount" class="text-input" min="1000" step="100" placeholder="1500000" required>
+          <span class="field-error" id="error-amount" role="alert"></span>
+        </div>
+
+        <div class="form-field" id="field-deadline-wrap" hidden>
+          <label for="form-deadline" class="field-label">Срок окончания подачи заявок *</label>
+          <input type="date" id="form-deadline" class="text-input">
+          <span class="field-error" id="error-deadline" role="alert"></span>
+        </div>
+
+        <footer class="modal-footer modal-footer-inline">
+          <button type="button" class="btn btn-secondary" data-close-modal="form-modal">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Подтвердить и подписать</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Контейнер Toast-уведомлений -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
